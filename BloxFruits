@@ -1,0 +1,114 @@
+-- LocalScript (StarterGui)
+-- Fake Gacha GUI chỉ hiện 1 kết quả mỗi lần roll
+
+local luckMultiplier = 3
+
+local pool = {
+    {Name = "Common 40-70% ko áp dụng cho Summer Event", Chance = 42},
+    {Name = "Rare 40-60% ( Summer Event 35-45% )", Chance = 28},
+    {Name = "Epic 30-45% ( Summer Event 25-35%)", Chance = 18},
+    {Name = "Legendary 20-30% ( Summer Event 20-30% )", Chance = 14},
+    {Name = "Mythic 10-15% ( Summer Event 5-10% )", Chance = 8},
+    {Name = "Special 0% ( Summer Event 1-5% )", Chance = 5}
+}
+
+-- Màu theo độ hiếm
+local rarityColors = {
+    Common = Color3.fromRGB(200, 200, 200),
+    Rare = Color3.fromRGB(0, 170, 255),
+    Epic = Color3.fromRGB(163, 53, 238),
+    Legendary = Color3.fromRGB(255, 140, 0),
+    Mythic = Color3.fromRGB(255, 0, 0),
+    Special = Color3.fromRGB(255, 255, 0)
+}
+
+-- Hàm roll
+local function RollGacha()
+    local totalWeight = 0
+    for _, item in ipairs(pool) do
+        local chance = item.Chance
+        if item.Name == "Mythic" or item.Name == "Special" then
+            chance = chance * luckMultiplier
+        end
+        totalWeight = totalWeight + chance
+    end
+
+    local roll = math.random(1, totalWeight)
+    local cumulative = 0
+    for _, item in ipairs(pool) do
+        local chance = item.Chance
+        if item.Name == "Mythic" or item.Name == "Special" then
+            chance = chance * luckMultiplier
+        end
+        cumulative = cumulative + chance
+        if roll <= cumulative then
+            return item.Name
+        end
+    end
+end
+
+-- GUI
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TthanhServer | Lucky"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 200)
+frame.Position = UDim2.new(0.35, 0, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local uiCornerFrame = Instance.new("UICorner")
+uiCornerFrame.CornerRadius = UDim.new(0, 15)
+uiCornerFrame.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+title.Text = "TthanhServer | Lucky"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.Parent = frame
+
+-- Button
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 220, 0, 40)
+button.Position = UDim2.new(0.13, 0, 0.3, 0)
+button.Text = "Xem Lượt Tiếp Theo Khi Gacha"
+button.BackgroundColor3 = Color3.fromRGB(80, 120, 200)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Parent = frame
+
+local uiCornerBtn = Instance.new("UICorner")
+uiCornerBtn.CornerRadius = UDim.new(0, 10)
+uiCornerBtn.Parent = button
+
+-- Kết quả
+local resultLabel = Instance.new("TextLabel")
+resultLabel.Size = UDim2.new(0, 220, 0, 40)
+resultLabel.Position = UDim2.new(0.13, 0, 0.6, 0)
+resultLabel.Text = "Kết quả: ???"
+resultLabel.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+resultLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+resultLabel.Font = Enum.Font.SourceSansBold
+resultLabel.TextSize = 18
+resultLabel.Parent = frame
+
+local uiCornerLbl = Instance.new("UICorner")
+uiCornerLbl.CornerRadius = UDim.new(0, 10)
+uiCornerLbl.Parent = resultLabel
+
+-- Roll khi bấm
+button.MouseButton1Click:Connect(function()
+    local result = RollGacha()
+    resultLabel.Text = "Kết quả: " .. result
+    resultLabel.TextColor3 = rarityColors[result]
+end)
